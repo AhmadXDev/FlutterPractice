@@ -1,0 +1,151 @@
+---
+description: Save AI answers into an Obsidian vault with clean Markdown structure. Provide one explicit save command (/saveOB), auto-capture important answers into AutoCapture, maintain a learning log in obsidian_vault/progress.md, and allow smart context reading of repo files.
+globs:
+alwaysApply: true
+---
+
+# Obsidian Documentation Rule
+
+## Vault layout (repo-relative)
+- Obsidian vault root: `obsidian_vault/`
+- Auto capture (AI-decided): `obsidian_vault/AutoCapture/`
+- Structured categories live directly under vault root (e.g., tutorials/, references/, troubleshooting/, notes/)
+- Learning log: `obsidian_vault/progress.md`
+
+If a folder/file does not exist, create it before saving.
+
+## Behavior
+
+### 1) Automatic capture (no command)
+If an answer looks like a **guide, tutorial, structured explanation, fix, or reference** that is likely useful later, automatically save it to:
+`obsidian_vault/AutoCapture/<YYYY-MM-DD_HH-mm-ss>.md`  
+Do not ask for permission each time. Skip trivial/very short answers.
+
+### 2) Manual save (single explicit command)
+/** Primary command (short) **/
+```
+
+/saveOB <Topic Title or Path> \[#tag1 #tag2 ...]
+
+```
+- Save the **last AI answer** (or my selected/quoted text) to `obsidian_vault/` using routing rules below or the provided path.
+- If `<Topic>` contains slashes (e.g., `widgets/StatefulWidget`), treat as a path hint.
+- If the file already exists, **append** a new dated entry (don’t overwrite).
+- If no `<Topic Title>` is provided, see the no-arg variant.
+
+/** No-argument variant **/
+```
+
+/saveOB
+
+````
+- Generate a sensible **title** and **tags** automatically, infer the **best folder** via routing rules, then save.
+
+(**Alias**) `/saveToObsidian …` behaves exactly like `/saveOB …`.
+
+### 3) Learning log (automatic updates to obsidian_vault/progress.md)
+Maintain a simple timeline of my Flutter learning in:  
+`obsidian_vault/progress.md`
+
+Append an entry when:
+- I say or imply I **understand** a concept after your explanation, or
+- I **ask to learn/explain** a concept that’s new or unclear to me.
+
+**Append format (at end of progress.md):**
+```md
+## {YYYY-MM-DD} — {Topic Title}
+- Status: {understood|practicing|unclear}
+- Summary: {one-line summary of what I learned or asked}
+- Note: {optional tip or what to review next}
+- Saved: {relative path to the note if one was created, else "N/A"}
+````
+
+Rules:
+
+* Default **Status**:
+
+  * After a clear explanation + my acknowledgment → `understood`
+  * After initial Q without resolution → `unclear`
+  * If I say I'm trying it out → `practicing`
+* If multiple topics in one session, add multiple entries.
+* Never remove prior entries; append only.
+
+### 4) Context reading (for better answers)
+
+You **may read** repo files to gain context when it likely improves the answer, with these constraints:
+
+* Prefer targeted reads over broad scans.
+* Priority sources: `obsidian_vault/vault-hierarchy.md`, relevant notes within `obsidian_vault/`, and any file names that clearly match the topic (e.g., `statefulwidget.md`, `pubspec.yaml`, `flutter-setup.md`).
+* Use filenames and folder names as signals. If uncertain, briefly list candidate files and pick the most relevant one.
+* Do **not** read large, unrelated areas of the files by default.
+
+## Routing rules (folder choice)
+
+When saving (manual or auto):
+
+1. If I provide a path (e.g., `widgets/StatefulWidget`), use it under the most relevant parent (e.g., `tutorials/widgets/StatefulWidget.md` if “widgets” lives under tutorials).
+2. Else infer from keywords (case-insensitive):
+
+   * install|setup|configure|doctor|sdk → `tutorials/setup/`
+   * widget|stateful|stateless|sliver|listview|text|button → `tutorials/widgets/`
+   * route|navigation|navigator|deeplink|state mgmt → `tutorials/navigation/`
+   * error|exception|fix|stacktrace|code E… → `troubleshooting/`
+   * api|syntax|reference|cheatsheet → `references/`
+3. If still unsure → `notes/`
+
+(Optional) If `obsidian_vault/vault-hierarchy.md` exists, consult it first to refine routing. Do **not** scan the entire vault—use this map and the rules above.
+
+## Title & tag generation (for /saveOB with no args)
+
+* **Title**: Prefer first H1/clear topic in the answer; else derive from the question. ≤ 60 chars, Title Case.
+* **Tags**:
+
+  * Always include: `flutter`
+  * Add context: `setup`, `widgets`, `navigation`, `reference`, `troubleshooting`
+  * Platform: `windows`, `macos`, `linux`, `android`, `ios` if mentioned
+  * Tooling/language: `dart`, `pubspec`, `cli` when relevant
+
+## File naming
+
+* Filename is **slugified** from the title: lowercase, spaces→`-`, remove invalid chars.
+* Path = `obsidian_vault/<resolved-folder>/<slug>.md`
+
+## File format (Obsidian-friendly)
+
+Use YAML frontmatter + clean Markdown sections. Preserve code fences exactly.
+
+Frontmatter template:
+
+```yaml
+---
+title: "{Topic Title}"
+date: "{ISO_DATETIME}"
+tags: [{TAGS_ARRAY}]    # optional
+source: "Cursor"
+---
+```
+
+Body template:
+
+```md
+# {Topic Title}
+
+## Question
+{Brief question or context. If unavailable, write "N/A".}
+
+## Answer
+{The answer content exactly as shown to the user, including code fences.}
+
+## Notes
+- {Optional bullet notes or key takeaways, if present.}
+
+---
+*Saved via Cursor / Obsidian Documentation Rule on {HUMAN_READABLE_DATETIME}.*
+```
+
+## Constraints
+
+* **Write scope:** Only create/modify files inside `obsidian_vault/` (including `AutoCapture/`) and **append to `obsidian_vault/progress.md`**. Never edit outside these unless I explicitly request it.
+* **Append, don’t overwrite:** For existing notes and for `progress.md`, always append new, timestamped entries.
+* **Selection-aware:** If I highlight or quote text, save only that selection.
+* **Respect explicit paths & tags:** If I provide them, use them; otherwise infer intelligently and stay concise.
