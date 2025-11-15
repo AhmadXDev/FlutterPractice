@@ -1,0 +1,8 @@
+"Timestamp","Source","Target","Status","Notes"
+"2025-08-11 23:50:36","/tmp/test-excel-filtering/source/new_file.xlsx","/tmp/test-excel-filtering/target/new_file.html","Success",""
+"2025-08-11 23:50:36","/tmp/test-excel-filtering/source/old_file.xlsx","/tmp/test-excel-filtering/target/old_file.html","Success",""
+"2025-08-11 23:50:36","/tmp/test-excel-filtering/source/recent_file.xlsx","/tmp/test-excel-filtering/target/recent_file.html","Success",""
+"2025-08-11 23:50:36","/tmp/test-excel-filtering/source","/tmp/test-excel-filtering/target","Success","Batch completed successfully. 3 files converted."
+"2025-08-11 23:50:38","/tmp/test-excel-filtering/source/recent_file.xlsx","/tmp/test-excel-filtering/target/recent_file.html","Success",""
+"2025-08-11 23:50:38","/tmp/test-excel-filtering/source/very_new_file.xlsx","/tmp/test-excel-filtering/target/very_new_file.html","Success",""
+"2025-08-11 23:50:38","/tmp/test-excel-filtering/source","/tmp/test-excel-filtering/target","Success","Batch completed successfully. 2 files converted."
